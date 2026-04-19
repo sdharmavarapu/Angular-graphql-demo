@@ -90,11 +90,12 @@ export class EmployeesStore {
       })
       .pipe(
       tap((response) => {
-        if (!response.data) {
+        const data = response.data;
+        if (!data) {
           throw new Error('Apollo Client returned no employees data.');
         }
 
-        this.employees.set(response.data.employees);
+        this.employees.set(data.employees);
       }),
       map(() => void 0),
       catchError((error) => this.handleError(error, 'Failed to load employees.')),
@@ -103,7 +104,6 @@ export class EmployeesStore {
       })
     );
   }
-
   createEmployee(input: UpsertEmployeeInput) {
     this.isSaving.set(true);
     this.errorMessage.set('');
@@ -115,15 +115,16 @@ export class EmployeesStore {
       })
       .pipe(
       tap((response) => {
-        if (!response.data) {
+        const data = response.data;
+        if (!data) {
           throw new Error('Apollo Client returned no created employee data.');
         }
 
         this.employees.update((currentEmployees) => [
           ...currentEmployees,
-          response.data.createEmployee
+          data.createEmployee
         ]);
-        this.selectedEmployeeId.set(response.data.createEmployee.id);
+        this.selectedEmployeeId.set(data.createEmployee.id);
       }),
       map(() => void 0),
       catchError((error) => this.handleError(error, 'Failed to create employee.')),
@@ -132,7 +133,6 @@ export class EmployeesStore {
       })
     );
   }
-
   updateEmployee(id: string, input: UpsertEmployeeInput) {
     this.isSaving.set(true);
     this.errorMessage.set('');
@@ -144,16 +144,17 @@ export class EmployeesStore {
       })
       .pipe(
       tap((response) => {
-        if (!response.data) {
+        const data = response.data;
+        if (!data) {
           throw new Error('Apollo Client returned no updated employee data.');
         }
 
         this.employees.update((currentEmployees) =>
           currentEmployees.map((employee) =>
-            employee.id === id ? response.data.updateEmployee : employee
+            employee.id === id ? data.updateEmployee : employee
           )
         );
-        this.selectedEmployeeId.set(response.data.updateEmployee.id);
+        this.selectedEmployeeId.set(data.updateEmployee.id);
       }),
       map(() => void 0),
       catchError((error) => this.handleError(error, 'Failed to update employee.')),
