@@ -1,0 +1,129 @@
+<main class="page-shell">
+  <section class="hero">
+    <p class="eyebrow">Angular Signals + GraphQL</p>
+    <h1>Employees CRUD that teaches the request flow</h1>
+    <p class="hero-copy">
+      This demo keeps the moving pieces visible: Angular signals hold UI state, the service sends raw
+      GraphQL documents over HTTP, and a tiny in-memory GraphQL server resolves queries and mutations.
+    </p>
+
+    <div class="stats">
+      <article class="stat-card">
+        <span class="stat-label">Employees</span>
+        <strong>{{ store.employeeCount() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Payroll</span>
+        <strong>{{ store.totalPayroll() | currency:'USD':'symbol':'1.0-0' }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Selected</span>
+        <strong>{{ store.selectedEmployee()?.name ?? 'None' }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Mutation Form</h2>
+          <p>
+            The same form creates or updates an employee. In GraphQL terms, both actions are
+            mutations because they change server-side state.
+          </p>
+        </div>
+        <button type="button" class="ghost-button" (click)="resetForm()">
+          New employee
+        </button>
+      </div>
+
+      <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
+        <label>
+          <span>Name</span>
+          <input type="text" formControlName="name" placeholder="Avery Stone" />
+        </label>
+
+        <label>
+          <span>Role</span>
+          <input type="text" formControlName="role" placeholder="Frontend Engineer" />
+        </label>
+
+        <label>
+          <span>Department</span>
+          <input type="text" formControlName="department" placeholder="Product Engineering" />
+        </label>
+
+        <label>
+          <span>Salary</span>
+          <input type="number" formControlName="salary" min="0" step="1000" placeholder="98000" />
+        </label>
+
+        <p class="form-hint">
+          {{ selectedEmployeeId() ? 'Editing an existing employee calls updateEmployee.' : 'Submitting now calls createEmployee.' }}
+        </p>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="employeeForm.invalid || store.isSaving()">
+            {{ store.isSaving() ? 'Saving...' : (selectedEmployeeId() ? 'Update employee' : 'Create employee') }}
+          </button>
+
+          <button
+            type="button"
+            class="danger-button"
+            [disabled]="!selectedEmployeeId() || store.isSaving()"
+            (click)="deleteSelectedEmployee()"
+          >
+            Delete selected
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Query Result</h2>
+          <p>
+            This list is populated by the <code>employees</code> query. Clicking a row copies that
+            server result back into the form for editing.
+          </p>
+        </div>
+        <button type="button" class="ghost-button" (click)="reload()" [disabled]="store.isLoading()">
+          {{ store.isLoading() ? 'Refreshing...' : 'Refetch query' }}
+        </button>
+      </div>
+
+      @if (store.errorMessage()) {
+        <p class="error-banner">{{ store.errorMessage() }}</p>
+      }
+
+      <div class="employee-list">
+        @for (employee of store.employees(); track employee.id) {
+          <button
+            type="button"
+            class="employee-card"
+            [class.employee-card--selected]="employee.id === selectedEmployeeId()"
+            (click)="startEditing(employee)"
+          >
+            <div class="employee-card__top">
+              <h3>{{ employee.name }}</h3>
+              <span>{{ employee.department }}</span>
+            </div>
+
+            <p>{{ employee.role }}</p>
+
+            <div class="employee-card__meta">
+              <span>ID: {{ employee.id }}</span>
+              <strong>{{ employee.salary | currency:'USD':'symbol':'1.0-0' }}</strong>
+            </div>
+          </button>
+        } @empty {
+          <p class="empty-state">
+            No employees yet. Create one from the form to trigger your first GraphQL mutation.
+          </p>
+        }
+      </div>
+    </article>
+  </section>
+</main>
